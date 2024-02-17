@@ -21,11 +21,11 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
  */
 @NonNullByDefault
 public class IoTaWattConfiguration {
+    public static final int REFRESH_INTERVAL_DEFAULT = 10;
 
     /**
-     * Sample configuration parameters. Replace with your own.
+     * Configuration parameters
      */
     public String hostname = "";
-    public String password = "";
-    public int refreshInterval = 600;
+    public int refreshIntervalInSeconds = REFRESH_INTERVAL_DEFAULT;
 }

@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
 @NonNullByDefault
 @Component(configurationPid = "binding.iotawatt", service = ThingHandlerFactory.class)
 public class IoTaWattHandlerFactory extends BaseThingHandlerFactory implements HttpClientProvider {
-    private static final Set<ThingTypeUID> SUPPORTED_THING_TYPES_UIDS = Set.of(THING_TYPE_SAMPLE);
+    private static final Set<ThingTypeUID> SUPPORTED_THING_TYPES_UIDS = Set.of(THING_TYPE_IOTAWATT);
     private final Logger logger = LoggerFactory.getLogger(IoTaWattHandlerFactory.class);
 
     private final HttpClient insecureClient;
@@ -65,7 +65,7 @@ public class IoTaWattHandlerFactory extends BaseThingHandlerFactory implements H
     protected @Nullable ThingHandler createHandler(Thing thing) {
         ThingTypeUID thingTypeUID = thing.getThingTypeUID();
 
-        if (THING_TYPE_SAMPLE.equals(thingTypeUID)) {
+        if (THING_TYPE_IOTAWATT.equals(thingTypeUID)) {
             return new IoTaWattHandler(thing, this);
         }
 
