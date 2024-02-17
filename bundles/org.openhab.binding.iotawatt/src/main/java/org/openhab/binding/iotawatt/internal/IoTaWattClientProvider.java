@@ -13,6 +13,7 @@
 package org.openhab.binding.iotawatt.internal;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.openhab.binding.iotawatt.internal.client.IoTaWattClient;
 
 /**
  * Provides a IoTaWattClient.

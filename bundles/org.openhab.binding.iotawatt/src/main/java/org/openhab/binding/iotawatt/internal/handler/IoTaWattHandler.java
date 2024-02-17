@@ -10,10 +10,9 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package org.openhab.binding.iotawatt.internal;
+package org.openhab.binding.iotawatt.internal.handler;
 
 import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
-import static org.openhab.binding.iotawatt.internal.IoTaWattConfiguration.REFRESH_INTERVAL_DEFAULT;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ScheduledFuture;
@@ -22,6 +21,9 @@ import java.util.concurrent.TimeoutException;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.openhab.binding.iotawatt.internal.IoTaWattClientProvider;
+import org.openhab.binding.iotawatt.internal.IoTaWattConfiguration;
+import org.openhab.binding.iotawatt.internal.client.IoTaWattClient;
 import org.openhab.binding.iotawatt.internal.model.IoTaWattChannelType;
 import org.openhab.binding.iotawatt.internal.model.StatusResponse;
 import org.openhab.core.library.types.QuantityType;
