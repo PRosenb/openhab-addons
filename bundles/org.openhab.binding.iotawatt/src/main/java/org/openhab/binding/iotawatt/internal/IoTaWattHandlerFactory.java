@@ -12,7 +12,7 @@
  */
 package org.openhab.binding.iotawatt.internal;
 
-import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.*;
+import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.THING_TYPE_IOTAWATT;
 
 import java.util.Set;
 
@@ -29,6 +29,8 @@ import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.gson.Gson;
+
 /**
  * The {@link IoTaWattHandlerFactory} is responsible for creating things and thing
  * handlers.
@@ -37,11 +39,13 @@ import org.slf4j.LoggerFactory;
  */
 @NonNullByDefault
 @Component(configurationPid = "binding.iotawatt", service = ThingHandlerFactory.class)
-public class IoTaWattHandlerFactory extends BaseThingHandlerFactory implements HttpClientProvider {
+public class IoTaWattHandlerFactory extends BaseThingHandlerFactory
+        implements HttpClientProvider, IoTaWattClientProvider {
     private static final Set<ThingTypeUID> SUPPORTED_THING_TYPES_UIDS = Set.of(THING_TYPE_IOTAWATT);
     private final Logger logger = LoggerFactory.getLogger(IoTaWattHandlerFactory.class);
 
     private final HttpClient insecureClient;
+    private final Gson gson = new Gson();
 
     public IoTaWattHandlerFactory() {
         insecureClient = new HttpClient(new SslContextFactory.Client(true));
@@ -75,5 +79,10 @@ public class IoTaWattHandlerFactory extends BaseThingHandlerFactory implements H
     @Override
     public HttpClient getInsecureClient() {
         return insecureClient;
+    }
+
+    @Override
+    public IoTaWattClient getIoTaWattClient(String hostname) {
+        return new IoTaWattClient(insecureClient, hostname, gson);
     }
 }

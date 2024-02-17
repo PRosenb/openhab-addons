@@ -1,0 +1,52 @@
+/**
+ * Copyright (c) 2010-2024 Contributors to the openHAB project
+ *
+ * See the NOTICE file(s) distributed with this work for additional
+ * information.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.openhab.binding.iotawatt.internal;
+
+import java.net.URI;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeoutException;
+
+import org.eclipse.jetty.client.HttpClient;
+import org.eclipse.jetty.client.api.ContentResponse;
+import org.eclipse.jetty.client.api.Request;
+import org.openhab.binding.iotawatt.internal.model.StatusResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.google.gson.Gson;
+
+public class IoTaWattClient {
+    private static final String REQUEST_URL = "http://%s/status?state=&inputs=";
+
+    private final Logger logger = LoggerFactory.getLogger(IoTaWattClient.class);
+
+    private final HttpClient httpClient;
+    private final String hostname;
+    private final Gson gson;
+
+    public IoTaWattClient(HttpClient httpClient, String hostname, Gson gson) {
+        this.httpClient = httpClient;
+        this.hostname = hostname;
+        this.gson = gson;
+    }
+
+    public StatusResponse fetchStatus() throws ExecutionException, InterruptedException, TimeoutException {
+        URI uri = URI.create(String.format(REQUEST_URL, hostname));
+        final Request request = httpClient.newRequest(uri).method("GET");
+        final ContentResponse response = request.send();
+        final String content = response.getContentAsString();
+        final StatusResponse statusResponse = gson.fromJson(content, StatusResponse.class);
+        logger.debug("statusResponse: {}", statusResponse);
+        return statusResponse;
+    }
+}

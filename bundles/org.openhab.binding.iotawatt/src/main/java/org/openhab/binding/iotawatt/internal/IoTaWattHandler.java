@@ -15,7 +15,6 @@ package org.openhab.binding.iotawatt.internal;
 import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
 import static org.openhab.binding.iotawatt.internal.IoTaWattConfiguration.REFRESH_INTERVAL_DEFAULT;
 
-import java.net.URI;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -23,9 +22,6 @@ import java.util.concurrent.TimeoutException;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
-import org.eclipse.jetty.client.HttpClient;
-import org.eclipse.jetty.client.api.ContentResponse;
-import org.eclipse.jetty.client.api.Request;
 import org.openhab.binding.iotawatt.internal.model.IoTaWattChannelType;
 import org.openhab.binding.iotawatt.internal.model.StatusResponse;
 import org.openhab.core.library.types.QuantityType;
@@ -33,6 +29,7 @@ import org.openhab.core.thing.Channel;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingStatus;
+import org.openhab.core.thing.ThingStatusDetail;
 import org.openhab.core.thing.binding.BaseThingHandler;
 import org.openhab.core.thing.binding.builder.ChannelBuilder;
 import org.openhab.core.thing.binding.builder.ThingBuilder;
@@ -42,8 +39,6 @@ import org.openhab.core.types.UnDefType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.gson.Gson;
-
 /**
  * The {@link IoTaWattHandler} is responsible for handling commands, which are
  * sent to one of the channels.
@@ -52,16 +47,16 @@ import com.google.gson.Gson;
  */
 @NonNullByDefault
 public class IoTaWattHandler extends BaseThingHandler {
+    public static final String INPUT_CHANNEL_PREFIX = "input_";
     private final Logger logger = LoggerFactory.getLogger(IoTaWattHandler.class);
 
-    private final HttpClient httpClient;
-    private final Gson gson = new Gson();
-    private @Nullable IoTaWattConfiguration config;
+    private final IoTaWattClientProvider ioTaWattClientProvider;
     private @Nullable ScheduledFuture<?> fetchDataJob;
+    private @Nullable IoTaWattClient ioTaWattClient;
 
-    public IoTaWattHandler(Thing thing, HttpClientProvider httpClientProvider) {
+    public IoTaWattHandler(Thing thing, IoTaWattClientProvider ioTaWattClientProvider) {
         super(thing);
-        httpClient = httpClientProvider.getInsecureClient();
+        this.ioTaWattClientProvider = ioTaWattClientProvider;
     }
 
     @Override
@@ -70,30 +65,15 @@ public class IoTaWattHandler extends BaseThingHandler {
 
     @Override
     public void initialize() {
-        config = getConfigAs(IoTaWattConfiguration.class);
+        final IoTaWattConfiguration config = getConfigAs(IoTaWattConfiguration.class);
+        ioTaWattClient = ioTaWattClientProvider.getIoTaWattClient(config.hostname);
 
-        // TODO: Initialize the handler.
-        // The framework requires you to return from this method quickly, i.e. any network access must be done in
-        // the background initialization below.
-        // Also, before leaving this method a thing status from one of ONLINE, OFFLINE or UNKNOWN must be set. This
-        // might already be the real thing status in case you can decide it directly.
-        // In case you can not decide the thing status directly (e.g. for long running connection handshake using WAN
-        // access or similar) you should set status UNKNOWN here and then decide the real status asynchronously in the
-        // background.
-
-        // set the thing status to UNKNOWN temporarily and let the background task decide for the real status.
-        // the framework is then able to reuse the resources from the thing handler initialization.
-        // we set this upfront to reliably check status updates in unit tests.
         updateStatus(ThingStatus.UNKNOWN);
 
-        int refreshIntervalInSeconds = REFRESH_INTERVAL_DEFAULT;
-        IoTaWattConfiguration localConfig = config;
-        if (localConfig != null) {
-            refreshIntervalInSeconds = localConfig.refreshIntervalInSeconds;
-        }
+        final int refreshIntervalInSeconds = config.refreshIntervalInSeconds;
         fetchDataJob = scheduler.scheduleAtFixedRate(this::pollDevice, 0, refreshIntervalInSeconds, TimeUnit.SECONDS);
 
-        // These logging types should be primarily used by bindings
+        // TODO These logging types should be primarily used by bindings
         // logger.trace("Example trace message");
         // logger.debug("Example debug message");
         // logger.warn("Example warn message");
@@ -108,15 +88,6 @@ public class IoTaWattHandler extends BaseThingHandler {
         // "Can not access device as username and/or password are invalid");
     }
 
-    private void pollDevice() {
-        final boolean thingReachable = fetchStatus();
-        if (thingReachable) {
-            updateStatus(ThingStatus.ONLINE);
-        } else {
-            updateStatus(ThingStatus.OFFLINE);
-        }
-    }
-
     @Override
     public void dispose() {
         ScheduledFuture<?> fetchDataJobLocal = this.fetchDataJob;
@@ -127,30 +98,35 @@ public class IoTaWattHandler extends BaseThingHandler {
         super.dispose();
     }
 
-    private boolean fetchStatus() {
+    private void pollDevice() {
         @Nullable
-        IoTaWattConfiguration localConfig = this.config;
-        if (localConfig == null) {
-            return false;
+        IoTaWattClient ioTaWattClientLocal = this.ioTaWattClient;
+        if (ioTaWattClientLocal == null) {
+            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.HANDLER_INITIALIZING_ERROR);
+            return;
         }
+
         try {
-            @SuppressWarnings("HttpUrlsUsage")
-            URI uri = URI.create("http://" + localConfig.hostname + "/status?state=&inputs=");
-            final Request request = httpClient.newRequest(uri).method("GET");
-            final ContentResponse response = request.send();
-            final String content = response.getContentAsString();
-            final StatusResponse statusResponse = gson.fromJson(content, StatusResponse.class);
-            logger.info("statusResponse: {}", statusResponse);
-            for (StatusResponse.Input input : statusResponse.inputs()) {
-                final int channelNumber = input.channel();
-                createAndUpdateInputChannel(channelNumber, input.watts(), IoTaWattChannelType.WATTS);
-                createAndUpdateInputChannel(channelNumber, input.vrms(), IoTaWattChannelType.V_RMS);
-                createAndUpdateInputChannel(channelNumber, input.hz(), IoTaWattChannelType.HZ);
-            }
-            return true;
-        } catch (InterruptedException | TimeoutException | ExecutionException e) {
+            final StatusResponse statusResponse = ioTaWattClientLocal.fetchStatus();
+            updateStatus(ThingStatus.ONLINE);
+
+            updateChannels(statusResponse);
+        } catch (InterruptedException e) {
+            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.NOT_YET_READY);
+        } catch (TimeoutException e) {
+            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR);
+        } catch (ExecutionException e) {
             logger.error("Error on getting data from IoTaWatt", e);
-            return false;
+            updateStatus(ThingStatus.OFFLINE);
+        }
+    }
+
+    private void updateChannels(StatusResponse statusResponse) {
+        for (final StatusResponse.Input input : statusResponse.inputs()) {
+            final int channelNumber = input.channel();
+            createAndUpdateInputChannel(channelNumber, input.watts(), IoTaWattChannelType.WATTS);
+            createAndUpdateInputChannel(channelNumber, input.vrms(), IoTaWattChannelType.V_RMS);
+            createAndUpdateInputChannel(channelNumber, input.hz(), IoTaWattChannelType.HZ);
         }
     }
 
@@ -166,14 +142,15 @@ public class IoTaWattHandler extends BaseThingHandler {
     }
 
     private ChannelUID getInputChannelUID(int channelNumber, IoTaWattChannelType ioTaWattChannelType) {
-        return new ChannelUID(getThing().getUID(), "input_" + channelNumber + "#" + ioTaWattChannelType.name);
+        return new ChannelUID(getThing().getUID(),
+                INPUT_CHANNEL_PREFIX + channelNumber + "#" + ioTaWattChannelType.name);
     }
 
     private void createInputChannelIfNotExists(ChannelUID channelUID, IoTaWattChannelType ioTaWattChannelType) {
         final ChannelTypeUID channelTypeUID = new ChannelTypeUID(BINDING_ID, ioTaWattChannelType.name);
         if (getThing().getChannel(channelUID) == null) {
             ThingBuilder thingBuilder = editThing();
-            Channel channel = ChannelBuilder.create(channelUID).withType(channelTypeUID).build();
+            final Channel channel = ChannelBuilder.create(channelUID).withType(channelTypeUID).build();
             thingBuilder.withChannel(channel);
             updateThing(thingBuilder.build());
         }
