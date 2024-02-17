@@ -55,4 +55,9 @@
 		<state readOnly="true" pattern="%.3f %unit%">
 		</state>
 	</channel-type>
+	<channel-type id="hz">
+		<item-type>Number:Frequency</item-type>
+		<label>AC Frequency</label>
+		<state pattern="%.2f Hz" readOnly="true"/>
+	</channel-type>
 </thing:thing-descriptions>

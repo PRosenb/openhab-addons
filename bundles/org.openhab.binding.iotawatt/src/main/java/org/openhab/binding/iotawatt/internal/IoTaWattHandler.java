@@ -145,6 +145,7 @@ public class IoTaWattHandler extends BaseThingHandler {
                 final int channelNumber = input.channel();
                 createAndUpdateInputChannel(channelNumber, input.watts(), IoTaWattChannelType.WATTS);
                 createAndUpdateInputChannel(channelNumber, input.vrms(), IoTaWattChannelType.V_RMS);
+                createAndUpdateInputChannel(channelNumber, input.hz(), IoTaWattChannelType.HZ);
             }
             return true;
         } catch (InterruptedException | TimeoutException | ExecutionException e) {

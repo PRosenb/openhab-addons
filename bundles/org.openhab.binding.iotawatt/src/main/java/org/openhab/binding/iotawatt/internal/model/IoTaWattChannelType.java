@@ -18,7 +18,8 @@ import org.openhab.core.library.unit.Units;
 
 public enum IoTaWattChannelType {
     WATTS("watts", Units.WATT),
-    V_RMS("vRms", Units.VOLT);
+    V_RMS("vRms", Units.VOLT),
+    HZ("hz", Units.HERTZ);
 
     public final String name;
     public final Unit<?> unit;
