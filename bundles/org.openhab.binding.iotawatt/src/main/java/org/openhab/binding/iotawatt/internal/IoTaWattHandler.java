@@ -12,7 +12,15 @@
  */
 package org.openhab.binding.iotawatt.internal;
 
-import com.google.gson.Gson;
+import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
+import static org.openhab.binding.iotawatt.internal.IoTaWattConfiguration.REFRESH_INTERVAL_DEFAULT;
+
+import java.net.URI;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.eclipse.jetty.client.HttpClient;
@@ -30,17 +38,11 @@ import org.openhab.core.thing.binding.builder.ChannelBuilder;
 import org.openhab.core.thing.binding.builder.ThingBuilder;
 import org.openhab.core.thing.type.ChannelTypeUID;
 import org.openhab.core.types.Command;
+import org.openhab.core.types.UnDefType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.net.URI;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-
-import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
-import static org.openhab.binding.iotawatt.internal.IoTaWattConfiguration.REFRESH_INTERVAL_DEFAULT;
+import com.google.gson.Gson;
 
 /**
  * The {@link IoTaWattHandler} is responsible for handling commands, which are
@@ -126,7 +128,8 @@ public class IoTaWattHandler extends BaseThingHandler {
     }
 
     private boolean fetchStatus() {
-        @Nullable IoTaWattConfiguration localConfig = this.config;
+        @Nullable
+        IoTaWattConfiguration localConfig = this.config;
         if (localConfig == null) {
             return false;
         }
@@ -138,14 +141,10 @@ public class IoTaWattHandler extends BaseThingHandler {
             final String content = response.getContentAsString();
             final StatusResponse statusResponse = gson.fromJson(content, StatusResponse.class);
             logger.info("statusResponse: {}", statusResponse);
-            for(StatusResponse.Input input: statusResponse.inputs()) {
+            for (StatusResponse.Input input : statusResponse.inputs()) {
                 final int channelNumber = input.channel();
-                if (input.watts() != null) {
-                    createAndUpdateInputChannel(input.watts(), channelNumber, IoTaWattChannelType.WATTS);
-                }
-                if (input.vrms() != null) {
-                    createAndUpdateInputChannel(input.vrms(), channelNumber, IoTaWattChannelType.V_RMS);
-                }
+                createAndUpdateInputChannel(channelNumber, input.watts(), IoTaWattChannelType.WATTS);
+                createAndUpdateInputChannel(channelNumber, input.vrms(), IoTaWattChannelType.V_RMS);
             }
             return true;
         } catch (InterruptedException | TimeoutException | ExecutionException e) {
@@ -154,15 +153,15 @@ public class IoTaWattHandler extends BaseThingHandler {
         }
     }
 
-    private void createAndUpdateInputChannel(Float value, int channelNumber, IoTaWattChannelType ioTaWattChannelType) {
+    private void createAndUpdateInputChannel(int channelNumber, @Nullable Float value,
+            IoTaWattChannelType ioTaWattChannelType) {
         final ChannelUID channelUID = getInputChannelUID(channelNumber, ioTaWattChannelType);
-        createInputChannelIfNotExists(channelUID, ioTaWattChannelType);
-        updateState(channelUID, new QuantityType<>(value, ioTaWattChannelType.unit));
-    }
-
-    @Override
-    public void thingUpdated(Thing thing) {
-        super.thingUpdated(thing);
+        if (value != null) {
+            createInputChannelIfNotExists(channelUID, ioTaWattChannelType);
+            updateState(channelUID, new QuantityType<>(value, ioTaWattChannelType.unit));
+        } else {
+            updateState(channelUID, UnDefType.NULL);
+        }
     }
 
     private ChannelUID getInputChannelUID(int channelNumber, IoTaWattChannelType ioTaWattChannelType) {

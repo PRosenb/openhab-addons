@@ -12,9 +12,9 @@
  */
 package org.openhab.binding.iotawatt.internal.model;
 
-import org.openhab.core.library.unit.Units;
-
 import javax.measure.Unit;
+
+import org.openhab.core.library.unit.Units;
 
 public enum IoTaWattChannelType {
     WATTS("watts", Units.WATT),
@@ -22,6 +22,7 @@ public enum IoTaWattChannelType {
 
     public final String name;
     public final Unit<?> unit;
+
     IoTaWattChannelType(String name, Unit<?> unit) {
         this.name = name;
         this.unit = unit;
