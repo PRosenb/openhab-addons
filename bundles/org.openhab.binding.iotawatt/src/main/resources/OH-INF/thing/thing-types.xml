@@ -43,4 +43,16 @@
 		<state readOnly="true" pattern="%.2f %unit%">
 		</state>
 	</channel-type>
+	<channel-type id="vRms">
+		<item-type>Number:ElectricPotential</item-type>
+		<label>Input Voltage Channel</label>
+		<description>The current voltage of this channel</description>
+		<category>Energy</category>
+		<tags>
+			<tag>Measurement</tag>
+			<tag>Voltage</tag>
+		</tags>
+		<state readOnly="true" pattern="%.3f %unit%">
+		</state>
+	</channel-type>
 </thing:thing-descriptions>

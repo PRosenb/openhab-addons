@@ -18,9 +18,9 @@ import org.eclipse.jdt.annotation.Nullable;
 import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.client.api.ContentResponse;
 import org.eclipse.jetty.client.api.Request;
+import org.openhab.binding.iotawatt.internal.model.IoTaWattChannelType;
 import org.openhab.binding.iotawatt.internal.model.StatusResponse;
 import org.openhab.core.library.types.QuantityType;
-import org.openhab.core.library.unit.Units;
 import org.openhab.core.thing.Channel;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
@@ -40,7 +40,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
-import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.CHANNEL_INPUT_1_CURRENT_WATTS;
 import static org.openhab.binding.iotawatt.internal.IoTaWattConfiguration.REFRESH_INTERVAL_DEFAULT;
 
 /**
@@ -108,9 +107,6 @@ public class IoTaWattHandler extends BaseThingHandler {
     }
 
     private void pollDevice() {
-        final ChannelUID channelUID = new ChannelUID(getThing().getUID(), CHANNEL_INPUT_1_CURRENT_WATTS);
-        final ChannelTypeUID channelTypeUID = new ChannelTypeUID(BINDING_ID, "watts");
-        createChannelIfNotExists(channelUID, channelTypeUID);
         final boolean thingReachable = fetchStatus();
         if (thingReachable) {
             updateStatus(ThingStatus.ONLINE);
@@ -135,14 +131,22 @@ public class IoTaWattHandler extends BaseThingHandler {
             return false;
         }
         try {
+            @SuppressWarnings("HttpUrlsUsage")
             URI uri = URI.create("http://" + localConfig.hostname + "/status?state=&inputs=");
             final Request request = httpClient.newRequest(uri).method("GET");
             final ContentResponse response = request.send();
             final String content = response.getContentAsString();
             final StatusResponse statusResponse = gson.fromJson(content, StatusResponse.class);
             logger.info("statusResponse: {}", statusResponse);
-            final ChannelUID channelUID = new ChannelUID(getThing().getUID(), CHANNEL_INPUT_1_CURRENT_WATTS);
-            updateState(channelUID, new QuantityType<>(statusResponse.inputs().get(1).watts(), Units.WATT));
+            for(StatusResponse.Input input: statusResponse.inputs()) {
+                final int channelNumber = input.channel();
+                if (input.watts() != null) {
+                    createAndUpdateInputChannel(input.watts(), channelNumber, IoTaWattChannelType.WATTS);
+                }
+                if (input.vrms() != null) {
+                    createAndUpdateInputChannel(input.vrms(), channelNumber, IoTaWattChannelType.V_RMS);
+                }
+            }
             return true;
         } catch (InterruptedException | TimeoutException | ExecutionException e) {
             logger.error("Error on getting data from IoTaWatt", e);
@@ -150,7 +154,23 @@ public class IoTaWattHandler extends BaseThingHandler {
         }
     }
 
-    private void createChannelIfNotExists(ChannelUID channelUID, ChannelTypeUID channelTypeUID) {
+    private void createAndUpdateInputChannel(Float value, int channelNumber, IoTaWattChannelType ioTaWattChannelType) {
+        final ChannelUID channelUID = getInputChannelUID(channelNumber, ioTaWattChannelType);
+        createInputChannelIfNotExists(channelUID, ioTaWattChannelType);
+        updateState(channelUID, new QuantityType<>(value, ioTaWattChannelType.unit));
+    }
+
+    @Override
+    public void thingUpdated(Thing thing) {
+        super.thingUpdated(thing);
+    }
+
+    private ChannelUID getInputChannelUID(int channelNumber, IoTaWattChannelType ioTaWattChannelType) {
+        return new ChannelUID(getThing().getUID(), "input_" + channelNumber + "#" + ioTaWattChannelType.name);
+    }
+
+    private void createInputChannelIfNotExists(ChannelUID channelUID, IoTaWattChannelType ioTaWattChannelType) {
+        final ChannelTypeUID channelTypeUID = new ChannelTypeUID(BINDING_ID, ioTaWattChannelType.name);
         if (getThing().getChannel(channelUID) == null) {
             ThingBuilder thingBuilder = editThing();
             Channel channel = ChannelBuilder.create(channelUID).withType(channelTypeUID).build();
