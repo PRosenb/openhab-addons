@@ -12,10 +12,18 @@
  */
 package org.openhab.binding.iotawatt.internal;
 
-import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.*;
+import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.CHANNEL_1;
+
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.eclipse.jetty.client.HttpClient;
+import org.eclipse.jetty.client.api.ContentResponse;
+import org.eclipse.jetty.client.api.Request;
+import org.openhab.binding.iotawatt.internal.model.StatusResponse;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingStatus;
@@ -25,6 +33,8 @@ import org.openhab.core.types.RefreshType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.gson.Gson;
+
 /**
  * The {@link IoTaWattHandler} is responsible for handling commands, which are
  * sent to one of the channels.
@@ -33,13 +43,17 @@ import org.slf4j.LoggerFactory;
  */
 @NonNullByDefault
 public class IoTaWattHandler extends BaseThingHandler {
-
     private final Logger logger = LoggerFactory.getLogger(IoTaWattHandler.class);
 
     private @Nullable IoTaWattConfiguration config;
+    private final HttpClientProvider httpClientProvider;
+    private final HttpClient httpClient;
+    private final Gson gson = new Gson();
 
-    public IoTaWattHandler(Thing thing) {
+    public IoTaWattHandler(Thing thing, HttpClientProvider httpClientProvider) {
         super(thing);
+        this.httpClientProvider = httpClientProvider;
+        httpClient = httpClientProvider.getInsecureClient();
     }
 
     @Override
@@ -85,7 +99,11 @@ public class IoTaWattHandler extends BaseThingHandler {
             } else {
                 updateStatus(ThingStatus.OFFLINE);
             }
+            fetchStatus();
         });
+        scheduler.scheduleAtFixedRate(() -> {
+            // fetchStatus();
+        }, 0, config.refreshInterval, TimeUnit.SECONDS);
 
         // These logging types should be primarily used by bindings
         // logger.trace("Example trace message");
@@ -100,5 +118,17 @@ public class IoTaWattHandler extends BaseThingHandler {
         // Add a description to give user information to understand why thing does not work as expected. E.g.
         // updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
         // "Can not access device as username and/or password are invalid");
+    }
+
+    private void fetchStatus() {
+        Request request = httpClient.newRequest("http://192.168.3.35/status?state=&inputs=").method("GET");
+        try {
+            ContentResponse response = request.send();
+            String content = response.getContentAsString();
+            StatusResponse statusResponse = gson.fromJson(content, StatusResponse.class);
+            logger.info("statusResponse: {}", statusResponse);
+        } catch (InterruptedException | TimeoutException | ExecutionException e) {
+            logger.error("Error on getting data from IoTaWatt", e);
+        }
     }
 }

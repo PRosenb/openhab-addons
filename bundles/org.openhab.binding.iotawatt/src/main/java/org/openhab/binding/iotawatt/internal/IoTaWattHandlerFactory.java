@@ -18,12 +18,16 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.eclipse.jetty.client.HttpClient;
+import org.eclipse.jetty.util.ssl.SslContextFactory;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingTypeUID;
 import org.openhab.core.thing.binding.BaseThingHandlerFactory;
 import org.openhab.core.thing.binding.ThingHandler;
 import org.openhab.core.thing.binding.ThingHandlerFactory;
 import org.osgi.service.component.annotations.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The {@link IoTaWattHandlerFactory} is responsible for creating things and thing
@@ -33,9 +37,24 @@ import org.osgi.service.component.annotations.Component;
  */
 @NonNullByDefault
 @Component(configurationPid = "binding.iotawatt", service = ThingHandlerFactory.class)
-public class IoTaWattHandlerFactory extends BaseThingHandlerFactory {
-
+public class IoTaWattHandlerFactory extends BaseThingHandlerFactory implements HttpClientProvider {
     private static final Set<ThingTypeUID> SUPPORTED_THING_TYPES_UIDS = Set.of(THING_TYPE_SAMPLE);
+    private final Logger logger = LoggerFactory.getLogger(IoTaWattHandlerFactory.class);
+
+    private final HttpClient insecureClient;
+
+    public IoTaWattHandlerFactory() {
+        insecureClient = new HttpClient(new SslContextFactory.Client(true));
+        // clear user agent, this needs to be set later in the thing configuration as additional header
+        this.insecureClient.setUserAgentField(null);
+        try {
+            this.insecureClient.start();
+        } catch (Exception e) {
+            // catching exception is necessary due to the signature of HttpClient.start()
+            logger.warn("Failed to start http client: {}", e.getMessage());
+            throw new IllegalStateException("Could not create HttpClient", e);
+        }
+    }
 
     @Override
     public boolean supportsThingType(ThingTypeUID thingTypeUID) {
@@ -47,9 +66,14 @@ public class IoTaWattHandlerFactory extends BaseThingHandlerFactory {
         ThingTypeUID thingTypeUID = thing.getThingTypeUID();
 
         if (THING_TYPE_SAMPLE.equals(thingTypeUID)) {
-            return new IoTaWattHandler(thing);
+            return new IoTaWattHandler(thing, this);
         }
 
         return null;
+    }
+
+    @Override
+    public HttpClient getInsecureClient() {
+        return insecureClient;
     }
 }
