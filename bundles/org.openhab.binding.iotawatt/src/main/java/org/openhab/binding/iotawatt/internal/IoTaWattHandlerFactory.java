@@ -21,7 +21,12 @@ import org.eclipse.jdt.annotation.Nullable;
 import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
 import org.openhab.binding.iotawatt.internal.client.IoTaWattClient;
+import org.openhab.binding.iotawatt.internal.handler.FetchDataServiceProvider;
+import org.openhab.binding.iotawatt.internal.handler.HttpClientProvider;
+import org.openhab.binding.iotawatt.internal.handler.IoTaWattClientProvider;
 import org.openhab.binding.iotawatt.internal.handler.IoTaWattHandler;
+import org.openhab.binding.iotawatt.internal.service.DeviceHandlerCallback;
+import org.openhab.binding.iotawatt.internal.service.FetchDataService;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingTypeUID;
 import org.openhab.core.thing.binding.BaseThingHandlerFactory;
@@ -42,7 +47,7 @@ import com.google.gson.Gson;
 @NonNullByDefault
 @Component(configurationPid = "binding.iotawatt", service = ThingHandlerFactory.class)
 public class IoTaWattHandlerFactory extends BaseThingHandlerFactory
-        implements HttpClientProvider, IoTaWattClientProvider {
+        implements HttpClientProvider, IoTaWattClientProvider, FetchDataServiceProvider {
     private static final Set<ThingTypeUID> SUPPORTED_THING_TYPES_UIDS = Set.of(THING_TYPE_IOTAWATT);
     private final Logger logger = LoggerFactory.getLogger(IoTaWattHandlerFactory.class);
 
@@ -72,7 +77,7 @@ public class IoTaWattHandlerFactory extends BaseThingHandlerFactory
         ThingTypeUID thingTypeUID = thing.getThingTypeUID();
 
         if (THING_TYPE_IOTAWATT.equals(thingTypeUID)) {
-            return new IoTaWattHandler(thing, this);
+            return new IoTaWattHandler(thing, this, this);
         }
 
         return null;
@@ -86,5 +91,10 @@ public class IoTaWattHandlerFactory extends BaseThingHandlerFactory
     @Override
     public IoTaWattClient getIoTaWattClient(String hostname) {
         return new IoTaWattClient(insecureClient, hostname, gson);
+    }
+
+    @Override
+    public FetchDataService getFetchDataService(DeviceHandlerCallback deviceHandlerCallback) {
+        return new FetchDataService(deviceHandlerCallback);
     }
 }

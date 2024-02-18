@@ -12,32 +12,27 @@
  */
 package org.openhab.binding.iotawatt.internal.handler;
 
-import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
-
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
-import org.openhab.binding.iotawatt.internal.IoTaWattClientProvider;
 import org.openhab.binding.iotawatt.internal.IoTaWattConfiguration;
 import org.openhab.binding.iotawatt.internal.client.IoTaWattClient;
-import org.openhab.binding.iotawatt.internal.model.IoTaWattChannelType;
-import org.openhab.binding.iotawatt.internal.model.StatusResponse;
-import org.openhab.core.library.types.QuantityType;
+import org.openhab.binding.iotawatt.internal.service.DeviceHandlerCallback;
+import org.openhab.binding.iotawatt.internal.service.FetchDataService;
 import org.openhab.core.thing.Channel;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.thing.ThingStatusDetail;
+import org.openhab.core.thing.ThingUID;
 import org.openhab.core.thing.binding.BaseThingHandler;
 import org.openhab.core.thing.binding.builder.ChannelBuilder;
 import org.openhab.core.thing.binding.builder.ThingBuilder;
 import org.openhab.core.thing.type.ChannelTypeUID;
 import org.openhab.core.types.Command;
-import org.openhab.core.types.UnDefType;
+import org.openhab.core.types.State;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,17 +43,16 @@ import org.slf4j.LoggerFactory;
  * @author Peter Rosenberg - Initial contribution
  */
 @NonNullByDefault
-public class IoTaWattHandler extends BaseThingHandler {
-    public static final String INPUT_CHANNEL_PREFIX = "input_";
-    private final Logger logger = LoggerFactory.getLogger(IoTaWattHandler.class);
-
+public class IoTaWattHandler extends BaseThingHandler implements DeviceHandlerCallback {
     private final IoTaWattClientProvider ioTaWattClientProvider;
+    private final FetchDataService fetchDataService;
     private @Nullable ScheduledFuture<?> fetchDataJob;
-    private @Nullable IoTaWattClient ioTaWattClient;
 
-    public IoTaWattHandler(Thing thing, IoTaWattClientProvider ioTaWattClientProvider) {
+    public IoTaWattHandler(Thing thing, IoTaWattClientProvider ioTaWattClientProvider,
+            FetchDataServiceProvider fetchDataServiceProvider) {
         super(thing);
         this.ioTaWattClientProvider = ioTaWattClientProvider;
+        this.fetchDataService = fetchDataServiceProvider.getFetchDataService(this);
     }
 
     @Override
@@ -68,12 +62,14 @@ public class IoTaWattHandler extends BaseThingHandler {
     @Override
     public void initialize() {
         final IoTaWattConfiguration config = getConfigAs(IoTaWattConfiguration.class);
-        ioTaWattClient = ioTaWattClientProvider.getIoTaWattClient(config.hostname);
+        final IoTaWattClient ioTaWattClient = ioTaWattClientProvider.getIoTaWattClient(config.hostname);
+        fetchDataService.setIoTaWattClient(ioTaWattClient);
 
         updateStatus(ThingStatus.UNKNOWN);
 
         final int refreshIntervalInSeconds = config.refreshIntervalInSeconds;
-        fetchDataJob = scheduler.scheduleAtFixedRate(this::pollDevice, 0, refreshIntervalInSeconds, TimeUnit.SECONDS);
+        fetchDataJob = scheduler.scheduleAtFixedRate(fetchDataService::pollDevice, 0, refreshIntervalInSeconds,
+                TimeUnit.SECONDS);
 
         // TODO These logging types should be primarily used by bindings
         // logger.trace("Example trace message");
@@ -100,56 +96,31 @@ public class IoTaWattHandler extends BaseThingHandler {
         super.dispose();
     }
 
-    private void pollDevice() {
-        @Nullable
-        IoTaWattClient ioTaWattClientLocal = this.ioTaWattClient;
-        if (ioTaWattClientLocal == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.HANDLER_INITIALIZING_ERROR);
-            return;
-        }
-
-        try {
-            final StatusResponse statusResponse = ioTaWattClientLocal.fetchStatus();
-            updateStatus(ThingStatus.ONLINE);
-
-            updateChannels(statusResponse);
-        } catch (InterruptedException e) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.NOT_YET_READY);
-        } catch (TimeoutException e) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR);
-        } catch (ExecutionException e) {
-            logger.error("Error on getting data from IoTaWatt", e);
-            updateStatus(ThingStatus.OFFLINE);
-        }
+    // --------------------------------------------------------------------------------------------
+    // Callbacks
+    // --------------------------------------------------------------------------------------------
+    @Override
+    public void updateStatus(ThingStatus status) {
+        super.updateStatus(status);
     }
 
-    private void updateChannels(StatusResponse statusResponse) {
-        for (final StatusResponse.Input input : statusResponse.inputs()) {
-            final int channelNumber = input.channel();
-            createAndUpdateInputChannel(channelNumber, input.watts(), IoTaWattChannelType.WATTS);
-            createAndUpdateInputChannel(channelNumber, input.vrms(), IoTaWattChannelType.V_RMS);
-            createAndUpdateInputChannel(channelNumber, input.hz(), IoTaWattChannelType.HZ);
-        }
+    @Override
+    public void updateStatus(ThingStatus status, ThingStatusDetail statusDetail) {
+        super.updateStatus(status, statusDetail);
     }
 
-    private void createAndUpdateInputChannel(int channelNumber, @Nullable Float value,
-            IoTaWattChannelType ioTaWattChannelType) {
-        final ChannelUID channelUID = getInputChannelUID(channelNumber, ioTaWattChannelType);
-        if (value != null) {
-            createInputChannelIfNotExists(channelUID, ioTaWattChannelType);
-            updateState(channelUID, new QuantityType<>(value, ioTaWattChannelType.unit));
-        } else {
-            updateState(channelUID, UnDefType.NULL);
-        }
+    @Override
+    public void updateState(ChannelUID channelUID, State state) {
+        super.updateState(channelUID, state);
     }
 
-    private ChannelUID getInputChannelUID(int channelNumber, IoTaWattChannelType ioTaWattChannelType) {
-        return new ChannelUID(getThing().getUID(),
-                INPUT_CHANNEL_PREFIX + channelNumber + "#" + ioTaWattChannelType.name);
+    @Override
+    public ThingUID getThingUID() {
+        return getThing().getUID();
     }
 
-    private void createInputChannelIfNotExists(ChannelUID channelUID, IoTaWattChannelType ioTaWattChannelType) {
-        final ChannelTypeUID channelTypeUID = new ChannelTypeUID(BINDING_ID, ioTaWattChannelType.name);
+    @Override
+    public void addChannelIfNotExists(ChannelUID channelUID, ChannelTypeUID channelTypeUID) {
         if (getThing().getChannel(channelUID) == null) {
             ThingBuilder thingBuilder = editThing();
             final Channel channel = ChannelBuilder.create(channelUID).withType(channelTypeUID).build();
