@@ -2,6 +2,7 @@ package org.openhab.binding.iotawatt.internal.service;
 
 import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
 
+import java.net.URISyntaxException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
@@ -49,9 +50,11 @@ public class FetchDataService {
             thingHandler.updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.NOT_YET_READY);
         } catch (TimeoutException e) {
             thingHandler.updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR);
+        } catch (URISyntaxException e) {
+            thingHandler.updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR);
         } catch (ExecutionException e) {
             logger.error("Error on getting data from IoTaWatt", e);
-            thingHandler.updateStatus(ThingStatus.OFFLINE);
+            thingHandler.updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.NONE);
         }
     }
 
@@ -70,9 +73,7 @@ public class FetchDataService {
         if (value != null) {
             createInputChannelIfNotExists(channelUID, ioTaWattChannelType);
             thingHandler.updateState(channelUID, new QuantityType<>(value, ioTaWattChannelType.unit));
-        } else {
             // TODO removed channels are not in array anymore
-            thingHandler.updateState(channelUID, UnDefType.NULL);
         }
     }
 

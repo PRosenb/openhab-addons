@@ -13,6 +13,7 @@
 package org.openhab.binding.iotawatt.internal.client;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
@@ -40,8 +41,8 @@ public class IoTaWattClient {
         this.gson = gson;
     }
 
-    public StatusResponse fetchStatus() throws ExecutionException, InterruptedException, TimeoutException {
-        URI uri = URI.create(String.format(REQUEST_URL, hostname));
+    public StatusResponse fetchStatus() throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
+        final URI uri = new URI(String.format(REQUEST_URL, hostname));
         final Request request = httpClient.newRequest(uri).method("GET");
         final ContentResponse response = request.send();
         final String content = response.getContentAsString();
