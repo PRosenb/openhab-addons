@@ -1,5 +1,19 @@
 package org.openhab.binding.iotawatt.internal.service;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.openhab.binding.iotawatt.internal.service.FetchDataService.INPUT_CHANNEL_PREFIX;
+
+import java.net.URISyntaxException;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeoutException;
+import java.util.stream.Stream;
+
+import javax.measure.Unit;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,20 +32,8 @@ import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.thing.ThingStatusDetail;
 import org.openhab.core.thing.ThingUID;
 import org.openhab.core.types.State;
+
 import tech.units.indriya.unit.Units;
-
-import javax.measure.Unit;
-import java.net.URISyntaxException;
-import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeoutException;
-import java.util.stream.Stream;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.openhab.binding.iotawatt.internal.service.FetchDataService.INPUT_CHANNEL_PREFIX;
 
 @ExtendWith(MockitoExtension.class)
 class FetchDataServiceTest {
@@ -40,17 +42,18 @@ class FetchDataServiceTest {
     @Mock
     private IoTaWattClient ioTaWattClient;
     @InjectMocks
-    private FetchDataService fetchDataService;
+    private FetchDataService service;
 
     private final ThingUID thingUID = new ThingUID(IoTaWattBindingConstants.BINDING_ID, "d231dea2e4");
 
     @BeforeEach
     private void init() {
-        fetchDataService.setIoTaWattClient(ioTaWattClient);
+        service.setIoTaWattClient(ioTaWattClient);
     }
 
     @Test
-    void pollDevice_whenAllSupportedTypes_updateAllChannels() throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
+    void pollDevice_whenAllSupportedTypes_updateAllChannels()
+            throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
         // given
         final Float vRms = 259.1f;
         final Float hz = 50.1f;
@@ -58,39 +61,28 @@ class FetchDataServiceTest {
         final Float wattsValue = 1.1f;
         final float phase1 = 0.2f;
         when(deviceHandlerCallback.getThingUID()).thenReturn(thingUID);
-        final List<StatusResponse.Input> inputs = List.of(
-                new StatusResponse.Input(0, vRms, hz, phase0, null),
-                new StatusResponse.Input(1, null, null, phase1, wattsValue)
-        );
+        final List<StatusResponse.Input> inputs = List.of(new StatusResponse.Input(0, vRms, hz, phase0, null),
+                new StatusResponse.Input(1, null, null, phase1, wattsValue));
         final StatusResponse statusResponse = new StatusResponse(inputs);
         when(ioTaWattClient.fetchStatus()).thenReturn(statusResponse);
 
         // when
-        fetchDataService.pollDevice();
+        service.pollDevice();
 
         // then
         verify(deviceHandlerCallback).updateStatus(ThingStatus.ONLINE);
-        verify(deviceHandlerCallback).updateState(
-                createChannelUID("00", "vRms"),
-                createState(vRms, Units.VOLT)
-        );
-        verify(deviceHandlerCallback).updateState(
-                createChannelUID("00", "hz"),
-                createState(hz, Units.HERTZ)
-        );
-        verify(deviceHandlerCallback).updateState(
-                createChannelUID("01", "watts"),
-                createState(wattsValue, Units.WATT)
-                );
+        verify(deviceHandlerCallback).updateState(createChannelUID("00", "vRms"), createState(vRms, Units.VOLT));
+        verify(deviceHandlerCallback).updateState(createChannelUID("00", "hz"), createState(hz, Units.HERTZ));
+        verify(deviceHandlerCallback).updateState(createChannelUID("01", "watts"), createState(wattsValue, Units.WATT));
     }
 
     @Test
     void pollDevice_whenResponseWithNoChannels_updateStatusToOnlineAndDoNotUpdateChannels() {
         // given
-        fetchDataService.setIoTaWattClient(null);
+        service.setIoTaWattClient(null);
 
         // when
-        fetchDataService.pollDevice();
+        service.pollDevice();
 
         // then
         verify(deviceHandlerCallback).updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.HANDLER_INITIALIZING_ERROR);
@@ -98,13 +90,14 @@ class FetchDataServiceTest {
     }
 
     @Test
-    void pollDevice_whenNotInitialised_fail() throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
+    void pollDevice_whenNotInitialised_fail()
+            throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
         // given
         final StatusResponse statusResponse = new StatusResponse(List.of());
         when(ioTaWattClient.fetchStatus()).thenReturn(statusResponse);
 
         // when
-        fetchDataService.pollDevice();
+        service.pollDevice();
 
         // then
         verify(deviceHandlerCallback).updateStatus(ThingStatus.ONLINE);
@@ -113,14 +106,14 @@ class FetchDataServiceTest {
 
     @ParameterizedTest
     @MethodSource("provideParamsForThrowCases")
-    void pollDevice_whenApiRequestThrowsInterruptedException_updateStatusAccordingly(
-            Class<Throwable> throwableClass, ThingStatusDetail thingStatusDetail
-    ) throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
+    void pollDevice_whenApiRequestThrowsInterruptedException_updateStatusAccordingly(Class<Throwable> throwableClass,
+            ThingStatusDetail thingStatusDetail)
+            throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
         // given
         when(ioTaWattClient.fetchStatus()).thenThrow(throwableClass);
 
         // when
-        fetchDataService.pollDevice();
+        service.pollDevice();
 
         // then
         verify(deviceHandlerCallback).updateStatus(ThingStatus.OFFLINE, thingStatusDetail);
@@ -128,12 +121,10 @@ class FetchDataServiceTest {
     }
 
     private static Stream<Arguments> provideParamsForThrowCases() {
-        return Stream.of(
-                Arguments.of(InterruptedException.class, ThingStatusDetail.NOT_YET_READY),
+        return Stream.of(Arguments.of(InterruptedException.class, ThingStatusDetail.NOT_YET_READY),
                 Arguments.of(TimeoutException.class, ThingStatusDetail.COMMUNICATION_ERROR),
                 Arguments.of(URISyntaxException.class, ThingStatusDetail.CONFIGURATION_ERROR),
-                Arguments.of(ExecutionException.class, ThingStatusDetail.NONE)
-        );
+                Arguments.of(ExecutionException.class, ThingStatusDetail.NONE));
     }
 
     private ChannelUID createChannelUID(String channelNumberStr, String channelName) {
