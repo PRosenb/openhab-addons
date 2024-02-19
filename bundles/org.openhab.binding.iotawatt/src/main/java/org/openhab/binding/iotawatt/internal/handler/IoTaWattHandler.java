@@ -66,7 +66,7 @@ public class IoTaWattHandler extends BaseThingHandler implements DeviceHandlerCa
         updateStatus(ThingStatus.UNKNOWN);
 
         final int refreshIntervalInSeconds = config.refreshIntervalInSeconds;
-        fetchDataJob = scheduler.scheduleAtFixedRate(fetchDataService::pollDevice, 0, refreshIntervalInSeconds,
+        fetchDataJob = scheduler.scheduleWithFixedDelay(fetchDataService::pollDevice, 0, refreshIntervalInSeconds,
                 TimeUnit.SECONDS);
 
         // TODO These logging types should be primarily used by bindings
