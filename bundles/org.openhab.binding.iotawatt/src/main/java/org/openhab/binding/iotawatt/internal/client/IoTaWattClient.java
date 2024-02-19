@@ -27,6 +27,11 @@ import org.slf4j.LoggerFactory;
 
 import com.google.gson.Gson;
 
+/**
+ * Encapsulates the communication with the IoTaWatt device.
+ *
+ * @author Peter Rosenberg - Initial contribution
+ */
 public class IoTaWattClient {
     private static final String REQUEST_URL = "http://%s/status?state=&inputs=";
 

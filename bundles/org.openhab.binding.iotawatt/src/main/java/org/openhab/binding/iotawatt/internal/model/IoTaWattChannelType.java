@@ -16,12 +16,23 @@ import javax.measure.Unit;
 
 import org.openhab.core.library.unit.Units;
 
+/**
+ * Enum for each channel type of IoTaWatt supported by this binding.
+ *
+ * @author Peter Rosenberg - Initial contribution
+ */
 public enum IoTaWattChannelType {
     WATTS("watts", Units.WATT),
     V_RMS("vRms", Units.VOLT),
     HZ("hz", Units.HERTZ);
 
+    /**
+     * Used as the type of the channel and as the last part of the channel UID.
+     */
     public final String name;
+    /**
+     * Data type of the channel.
+     */
     public final Unit<?> unit;
 
     IoTaWattChannelType(String name, Unit<?> unit) {
