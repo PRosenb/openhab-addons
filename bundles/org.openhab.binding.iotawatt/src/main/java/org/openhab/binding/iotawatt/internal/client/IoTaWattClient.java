@@ -14,9 +14,12 @@ package org.openhab.binding.iotawatt.internal.client;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
+import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.eclipse.jdt.annotation.Nullable;
 import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.client.api.ContentResponse;
 import org.eclipse.jetty.client.api.Request;
@@ -32,6 +35,7 @@ import com.google.gson.Gson;
  *
  * @author Peter Rosenberg - Initial contribution
  */
+@NonNullByDefault
 public class IoTaWattClient {
     private static final String REQUEST_URL = "http://%s/status?state=&inputs=";
 
@@ -47,14 +51,16 @@ public class IoTaWattClient {
         this.gson = gson;
     }
 
-    public StatusResponse fetchStatus()
+    public Optional<StatusResponse> fetchStatus()
             throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
         final URI uri = new URI(String.format(REQUEST_URL, hostname));
         final Request request = httpClient.newRequest(uri).method(HttpMethod.GET);
         final ContentResponse response = request.send();
         final String content = response.getContentAsString();
+        @Nullable
         final StatusResponse statusResponse = gson.fromJson(content, StatusResponse.class);
         logger.debug("statusResponse: {}", statusResponse);
-        return statusResponse;
+        //noinspection ConstantConditions
+        return Optional.ofNullable(statusResponse);
     }
 }

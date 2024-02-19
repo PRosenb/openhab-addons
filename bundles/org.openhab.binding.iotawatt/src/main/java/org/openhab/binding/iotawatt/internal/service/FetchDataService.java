@@ -15,9 +15,11 @@ package org.openhab.binding.iotawatt.internal.service;
 import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
 
 import java.net.URISyntaxException;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
+import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.binding.iotawatt.internal.client.IoTaWattClient;
 import org.openhab.binding.iotawatt.internal.model.IoTaWattChannelType;
@@ -35,6 +37,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Peter Rosenberg - Initial contribution
  */
+@NonNullByDefault
 public class FetchDataService {
     public static final String INPUT_CHANNEL_PREFIX = "input_";
 
@@ -58,10 +61,13 @@ public class FetchDataService {
         }
 
         try {
-            final StatusResponse statusResponse = ioTaWattClient.fetchStatus();
-            thingHandler.updateStatus(ThingStatus.ONLINE);
-
-            updateChannels(statusResponse);
+            final Optional<StatusResponse> statusResponse = ioTaWattClient.fetchStatus();
+            if (statusResponse.isPresent()) {
+                thingHandler.updateStatus(ThingStatus.ONLINE);
+                updateChannels(statusResponse.get());
+            } else {
+                thingHandler.updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR);
+            }
         } catch (InterruptedException e) {
             thingHandler.updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.NOT_YET_READY);
         } catch (TimeoutException e) {

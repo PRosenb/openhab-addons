@@ -23,6 +23,7 @@ import static org.mockito.Mockito.when;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
@@ -66,10 +67,11 @@ class IoTaWattClientTest {
         when(gson.fromJson(anyString(), eq(statusResponseClass))).thenReturn(statusResponse);
 
         // when
-        StatusResponse statusResponseResult = client.fetchStatus();
+        Optional<StatusResponse> statusResponseResult = client.fetchStatus();
 
         // then
-        assertThat(statusResponseResult, is(statusResponse));
+        // noinspection OptionalGetWithoutIsPresent
+        assertThat(statusResponseResult.get(), is(statusResponse));
     }
 
     @Test

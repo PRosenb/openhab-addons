@@ -20,13 +20,13 @@ import static org.openhab.binding.iotawatt.internal.service.FetchDataService.INP
 
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Stream;
 
 import javax.measure.Unit;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -60,15 +60,11 @@ class FetchDataServiceTest {
 
     private final ThingUID thingUID = new ThingUID(IoTaWattBindingConstants.BINDING_ID, "d231dea2e4");
 
-    @BeforeEach
-    private void init() {
-        service.setIoTaWattClient(ioTaWattClient);
-    }
-
     @Test
     void pollDevice_whenAllSupportedTypes_updateAllChannels()
             throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
         // given
+        service.setIoTaWattClient(ioTaWattClient);
         final Float vRms = 259.1f;
         final Float hz = 50.1f;
         final Float phase0 = 0.1f;
@@ -78,7 +74,7 @@ class FetchDataServiceTest {
         final List<StatusResponse.Input> inputs = List.of(new StatusResponse.Input(0, vRms, hz, phase0, null),
                 new StatusResponse.Input(1, null, null, phase1, wattsValue));
         final StatusResponse statusResponse = new StatusResponse(inputs);
-        when(ioTaWattClient.fetchStatus()).thenReturn(statusResponse);
+        when(ioTaWattClient.fetchStatus()).thenReturn(Optional.of(statusResponse));
 
         // when
         service.pollDevice();
@@ -93,7 +89,7 @@ class FetchDataServiceTest {
     @Test
     void pollDevice_whenResponseWithNoChannels_updateStatusToOnlineAndDoNotUpdateChannels() {
         // given
-        service.setIoTaWattClient(null);
+        // do not set service.setIoTaWattClient(ioTaWattClient);
 
         // when
         service.pollDevice();
@@ -107,8 +103,9 @@ class FetchDataServiceTest {
     void pollDevice_whenNotInitialised_fail()
             throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
         // given
+        service.setIoTaWattClient(ioTaWattClient);
         final StatusResponse statusResponse = new StatusResponse(List.of());
-        when(ioTaWattClient.fetchStatus()).thenReturn(statusResponse);
+        when(ioTaWattClient.fetchStatus()).thenReturn(Optional.of(statusResponse));
 
         // when
         service.pollDevice();
@@ -124,6 +121,7 @@ class FetchDataServiceTest {
             ThingStatusDetail thingStatusDetail)
             throws ExecutionException, InterruptedException, TimeoutException, URISyntaxException {
         // given
+        service.setIoTaWattClient(ioTaWattClient);
         when(ioTaWattClient.fetchStatus()).thenThrow(throwableClass);
 
         // when

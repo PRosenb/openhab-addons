@@ -14,6 +14,9 @@ package org.openhab.binding.iotawatt.internal.model;
 
 import java.util.List;
 
+import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.google.gson.annotations.SerializedName;
 
 /**
@@ -21,8 +24,10 @@ import com.google.gson.annotations.SerializedName;
  *
  * @author Peter Rosenberg - Initial contribution
  */
+@NonNullByDefault
 public record StatusResponse(List<Input> inputs) {
-    public record Input(int channel, @SerializedName("Vrms") Float vrms, @SerializedName("Hz") Float hz, Float phase,
-            @SerializedName("Watts") Float watts) {
+    public record Input(int channel, @Nullable @SerializedName("Vrms") Float vrms,
+            @Nullable @SerializedName("Hz") Float hz, @Nullable Float phase,
+            @Nullable @SerializedName("Watts") Float watts) {
     }
 }

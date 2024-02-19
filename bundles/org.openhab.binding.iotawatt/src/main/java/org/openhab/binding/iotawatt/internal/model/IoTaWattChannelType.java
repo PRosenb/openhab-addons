@@ -14,6 +14,7 @@ package org.openhab.binding.iotawatt.internal.model;
 
 import javax.measure.Unit;
 
+import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.openhab.core.library.unit.Units;
 
 /**
@@ -21,6 +22,7 @@ import org.openhab.core.library.unit.Units;
  *
  * @author Peter Rosenberg - Initial contribution
  */
+@NonNullByDefault
 public enum IoTaWattChannelType {
     WATTS("watts", Units.WATT),
     V_RMS("vRms", Units.VOLT),
