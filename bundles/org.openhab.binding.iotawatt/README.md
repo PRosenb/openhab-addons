@@ -1,5 +1,16 @@
 # IoTaWatt Binding
 
+This binding integrates [IoTaWatt™ Open WiFi Electric Power Monitor](https://iotawatt.com/) into openHAB.
+
+Limitations of this version:
+- No authentication support
+- Support of IoTaWatt's `Input` channels with the values below.
+
+Supported values on the `Input` channels:
+- Watts
+- Voltage RMS
+- AC Hertz
+
 _Give some details about what this binding is meant for - a protocol, system, specific device._
 
 _If possible, provide some resources like pictures (only PNG is supported currently), a video, etc. to give an impression of what can be done with this binding._
@@ -8,6 +19,8 @@ _You can place such resources into a `doc` folder next to this README.md._
 _Put each sentence in a separate line to improve readability of diffs._
 
 ## Supported Things
+
+IoTaWatt binding supports one Thing called `iotawatt`.
 
 _Please describe the different supported things / devices including their ThingTypeUID within this section._
 _Which different types are supported, which models were tested etc.?_
@@ -18,8 +31,7 @@ _Note that it is planned to generate some part of this based on the XML files wi
 
 ## Discovery
 
-_Describe the available auto-discovery features here._
-_Mention for what it works and what needs to be kept in mind when using it._
+Auto-discovery is not yet implemented.
 
 ## Binding Configuration
 
@@ -42,18 +54,12 @@ _If your binding does not offer any generic configurations, you can remove this 
 
 ## Thing Configuration
 
-_Describe what is needed to manually configure a thing, either through the UI or via a thing-file._
-_This should be mainly about its mandatory and optional configuration parameters._
-
-_Note that it is planned to generate some part of this based on the XML files within ```src/main/resources/OH-INF/thing``` of your binding._
-
-### `sample` Thing Configuration
+### `iotawatt` Thing Configuration
 
 | Name            | Type    | Description                           | Default | Required | Advanced |
 |-----------------|---------|---------------------------------------|---------|----------|----------|
 | hostname        | text    | Hostname or IP address of the device  | N/A     | yes      | no       |
-| password        | text    | Password to access the device         | N/A     | yes      | no       |
-| refreshInterval | integer | Interval the device is polled in sec. | 600     | no       | yes      |
+| refreshInterval | integer | Interval the device is polled in sec. | 10      | no       | no       |
 
 ## Channels
 
@@ -70,25 +76,3 @@ _Note that it is planned to generate some part of this based on the XML files wi
 _Provide a full usage example based on textual configuration files._
 _*.things, *.items examples are mandatory as textual configuration is well used by many users._
 _*.sitemap examples are optional._
-
-### Thing Configuration
-
-```java
-Example thing configuration goes here.
-```
-### Item Configuration
-
-```java
-Example item configuration goes here.
-```
-
-### Sitemap Configuration
-
-```perl
-Optional Sitemap configuration goes here.
-Remove this section, if not needed.
-```
-
-## Any custom content here!
-
-_Feel free to add additional sections for whatever you think should also be mentioned about your binding!_

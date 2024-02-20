@@ -19,7 +19,7 @@
 				<label>Refresh Interval</label>
 				<description>Interval the device is polled in sec.</description>
 				<default>10</default>
-				<advanced>true</advanced>
+				<advanced>false</advanced>
 			</parameter>
 		</config-description>
 	</thing-type>

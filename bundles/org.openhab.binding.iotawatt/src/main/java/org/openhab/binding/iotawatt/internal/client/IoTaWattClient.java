@@ -60,7 +60,7 @@ public class IoTaWattClient {
         @Nullable
         final StatusResponse statusResponse = gson.fromJson(content, StatusResponse.class);
         logger.debug("statusResponse: {}", statusResponse);
-        //noinspection ConstantConditions
+        // noinspection ConstantConditions
         return Optional.ofNullable(statusResponse);
     }
 }
