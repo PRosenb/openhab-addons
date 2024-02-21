@@ -16,13 +16,14 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
@@ -44,16 +45,17 @@ import com.google.gson.Gson;
  */
 @ExtendWith(MockitoExtension.class)
 class IoTaWattClientTest {
+    private static final String DEVICE_STATUS_RESPONSE_FILE = "apiResponses/deviceStatusResponse.json";
+
     @Mock
     private HttpClient httpClient;
-    @Mock
-    private Gson gson;
-
+    private final Gson gson = new Gson();
     private IoTaWattClient client;
 
+    @SuppressWarnings("ConstantConditions")
     @Test
-    void fetchStatus_whenSuccess_returnObject()
-            throws URISyntaxException, ExecutionException, InterruptedException, TimeoutException {
+    void fetchStatus_whenValidJson_returnObject()
+            throws URISyntaxException, ExecutionException, InterruptedException, TimeoutException, IOException {
         // given
         client = new IoTaWattClient(httpClient, "hostname", gson);
         Request request = mock(Request.class);
@@ -61,25 +63,39 @@ class IoTaWattClientTest {
         when(request.method(any(HttpMethod.class))).thenReturn(request);
         ContentResponse contentResponse = mock(ContentResponse.class);
         when(request.send()).thenReturn(contentResponse);
-        when(contentResponse.getContentAsString()).thenReturn("response content");
-        StatusResponse statusResponse = mock(StatusResponse.class);
-        Class<StatusResponse> statusResponseClass = StatusResponse.class;
-        when(gson.fromJson(anyString(), eq(statusResponseClass))).thenReturn(statusResponse);
+        when(contentResponse.getContentAsString()).thenReturn(readFile(DEVICE_STATUS_RESPONSE_FILE));
 
         // when
-        Optional<StatusResponse> statusResponseResult = client.fetchStatus();
+        Optional<StatusResponse> resultOptional = client.fetchStatus();
 
         // then
         // noinspection OptionalGetWithoutIsPresent
-        assertThat(statusResponseResult.get(), is(statusResponse));
+        StatusResponse result = resultOptional.get();
+        assertThat(result.inputs().size(), is(2));
+        StatusResponse.Input input0 = result.inputs().get(0);
+        assertThat(input0.channel(), is(0));
+        assertThat(input0.vrms(), is(254.2972F));
+        assertThat(input0.hz(), is(50.02768F));
+        assertThat(input0.phase(), is(0.92F));
+        StatusResponse.Input input1 = result.inputs().get(1);
+        assertThat(input1.channel(), is(1));
+        assertThat(input1.watts(), is(1.42F));
+        assertThat(input1.phase(), is(2.2F));
     }
 
     @Test
     void fetchStatus_whenWrongHost_throwException() {
         // given
-        client = new IoTaWattClient(httpClient, " ", gson);
+        client = new IoTaWattClient(httpClient, " ", mock(Gson.class));
 
         // when
         assertThrows(URISyntaxException.class, () -> client.fetchStatus());
+    }
+
+    @SuppressWarnings("SameParameterValue")
+    private String readFile(String filename) throws IOException {
+        final Path workingDir = Path.of("", "src/test/resources");
+        final Path file = workingDir.resolve(filename);
+        return Files.readString(file);
     }
 }
