@@ -24,21 +24,24 @@ import org.openhab.core.library.unit.Units;
  */
 @NonNullByDefault
 public enum IoTaWattChannelType {
-    WATTS("watts", Units.WATT),
-    V_RMS("vRms", Units.VOLT),
-    HZ("hz", Units.HERTZ);
+    WATTS("Number:Power", "watts", Units.WATT),
+    V_RMS("Number:ElectricPotential", "vRms", Units.VOLT),
+    HZ("Number:Frequency", "hz", Units.HERTZ);
 
+    // TODO separate id for  definition
+    public final String itemType;
     /**
      * Used as the type of the channel and as the last part of the channel UID.
      */
-    public final String name;
+    public final String typeId;
     /**
      * Data type of the channel.
      */
     public final Unit<?> unit;
 
-    IoTaWattChannelType(String name, Unit<?> unit) {
-        this.name = name;
+    IoTaWattChannelType(String itemType, String typeId, Unit<?> unit) {
+        this.itemType = itemType;
+        this.typeId = typeId;
         this.unit = unit;
     }
 }

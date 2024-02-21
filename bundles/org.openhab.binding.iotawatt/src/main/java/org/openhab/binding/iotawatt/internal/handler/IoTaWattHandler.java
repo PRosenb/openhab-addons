@@ -12,6 +12,8 @@
  */
 package org.openhab.binding.iotawatt.internal.handler;
 
+import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
+
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -19,6 +21,7 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.binding.iotawatt.internal.IoTaWattConfiguration;
 import org.openhab.binding.iotawatt.internal.client.IoTaWattClient;
+import org.openhab.binding.iotawatt.internal.model.IoTaWattChannelType;
 import org.openhab.binding.iotawatt.internal.service.DeviceHandlerCallback;
 import org.openhab.binding.iotawatt.internal.service.FetchDataService;
 import org.openhab.core.thing.Channel;
@@ -118,10 +121,12 @@ public class IoTaWattHandler extends BaseThingHandler implements DeviceHandlerCa
     }
 
     @Override
-    public void addChannelIfNotExists(ChannelUID channelUID, ChannelTypeUID channelTypeUID) {
+    public void addChannelIfNotExists(ChannelUID channelUID, IoTaWattChannelType ioTaWattChannelType) {
+        final ChannelTypeUID channelTypeUID = new ChannelTypeUID(BINDING_ID, ioTaWattChannelType.typeId);
         if (getThing().getChannel(channelUID) == null) {
             ThingBuilder thingBuilder = editThing();
-            final Channel channel = ChannelBuilder.create(channelUID).withType(channelTypeUID).build();
+            final Channel channel = ChannelBuilder.create(channelUID, ioTaWattChannelType.itemType)
+                    .withType(channelTypeUID).build();
             thingBuilder.withChannel(channel);
             updateThing(thingBuilder.build());
         }

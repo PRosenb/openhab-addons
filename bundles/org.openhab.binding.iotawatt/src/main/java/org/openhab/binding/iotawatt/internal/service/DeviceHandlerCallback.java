@@ -13,11 +13,11 @@
 package org.openhab.binding.iotawatt.internal.service;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.openhab.binding.iotawatt.internal.model.IoTaWattChannelType;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.thing.ThingStatusDetail;
 import org.openhab.core.thing.ThingUID;
-import org.openhab.core.thing.type.ChannelTypeUID;
 import org.openhab.core.types.State;
 
 /**
@@ -35,5 +35,5 @@ public interface DeviceHandlerCallback {
 
     ThingUID getThingUID();
 
-    void addChannelIfNotExists(ChannelUID channelUID, ChannelTypeUID channelTypeUID);
+    void addChannelIfNotExists(ChannelUID channelUID, IoTaWattChannelType ioTaWattChannelType);
 }

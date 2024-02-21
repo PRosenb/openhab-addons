@@ -12,8 +12,6 @@
  */
 package org.openhab.binding.iotawatt.internal.service;
 
-import static org.openhab.binding.iotawatt.internal.IoTaWattBindingConstants.BINDING_ID;
-
 import java.net.URISyntaxException;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
@@ -28,7 +26,6 @@ import org.openhab.core.library.types.QuantityType;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.thing.ThingStatusDetail;
-import org.openhab.core.thing.type.ChannelTypeUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -89,11 +86,11 @@ public class FetchDataService {
         }
     }
 
-    private void createAndUpdateInputChannel(int channelNumber, @Nullable Float value,
+    private void createAndUpdateInputChannel(int channelNumber, @Nullable Number value,
             IoTaWattChannelType ioTaWattChannelType) {
         final ChannelUID channelUID = getInputChannelUID(channelNumber, ioTaWattChannelType);
         if (value != null) {
-            createInputChannelIfNotExists(channelUID, ioTaWattChannelType);
+            thingHandler.addChannelIfNotExists(channelUID, ioTaWattChannelType);
             thingHandler.updateState(channelUID, new QuantityType<>(value, ioTaWattChannelType.unit));
             // TODO removed channels are not in array anymore
         }
@@ -102,11 +99,6 @@ public class FetchDataService {
     private ChannelUID getInputChannelUID(int channelNumber, IoTaWattChannelType ioTaWattChannelType) {
         final String channelNumberStr = channelNumber < 10 ? ("0" + channelNumber) : String.valueOf(channelNumber);
         return new ChannelUID(thingHandler.getThingUID(),
-                INPUT_CHANNEL_PREFIX + channelNumberStr + "#" + ioTaWattChannelType.name);
-    }
-
-    private void createInputChannelIfNotExists(ChannelUID channelUID, IoTaWattChannelType ioTaWattChannelType) {
-        final ChannelTypeUID channelTypeUID = new ChannelTypeUID(BINDING_ID, ioTaWattChannelType.name);
-        thingHandler.addChannelIfNotExists(channelUID, channelTypeUID);
+                INPUT_CHANNEL_PREFIX + channelNumberStr + "#" + ioTaWattChannelType.typeId);
     }
 }
