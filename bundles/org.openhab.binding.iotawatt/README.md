@@ -32,11 +32,11 @@ Auto-discovery is not yet implemented.
 
 ## Channels
 
-| Channel | Type                     | Read/Write | Description              |
-|---------|--------------------------|------------|--------------------------|
-| Power   | Number:Power             | RO         | The current power        |
-| Voltage | Number:ElectricPotential | RO         | The current voltage      |
-| HZ      | Number:Frequency         | RO         | The current AC frequency |
+| Channel           | Type                     | Read/Write | Description                   |
+|-------------------|--------------------------|------------|-------------------------------|
+| Power Consumption | Number:Power             | RO         | The current power consumption |
+| Voltage           | Number:ElectricPotential | RO         | The current voltage           |
+| HZ                | Number:Frequency         | RO         | The current AC frequency      |
 
 ## Example configuration
 
@@ -44,9 +44,9 @@ Auto-discovery is not yet implemented.
 ```java
 Thing iotawatt:iotawatt:iotawatt1 "IoTaWatt 1" [ hostname="192.168.1.10" ] {
  Channels:
-  Type watts : input_01#watts "Power Channel"
-  Type vRms  : input_00#vRms  "Voltage Channel"
-  Type hz    : input_00#hz    "Power Channel"
+  Type watts : input_01#watts "Power Consumption"
+  Type vRms  : input_00#vRms  "Voltage"
+  Type hz    : input_00#hz    "AC Frequency"
 }
 ```
 ### Items

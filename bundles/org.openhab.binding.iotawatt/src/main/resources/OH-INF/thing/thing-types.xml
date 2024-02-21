@@ -27,8 +27,8 @@
 	<!-- Channel Types -->
 	<channel-type id="watts">
 		<item-type>Number:Power</item-type>
-		<label>Power</label>
-		<description>The current power.</description>
+		<label>Power Consumption</label>
+		<description>The current power consumption.</description>
 		<category>Energy</category>
 		<tags>
 			<tag>Measurement</tag>
