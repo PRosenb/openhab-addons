@@ -27,8 +27,8 @@
 	<!-- Channel Types -->
 	<channel-type id="watts">
 		<item-type>Number:Power</item-type>
-		<label>Input Power Channel</label>
-		<description>The current power of this channel</description>
+		<label>Power Channel</label>
+		<description>The current power.</description>
 		<category>Energy</category>
 		<tags>
 			<tag>Measurement</tag>
@@ -39,8 +39,8 @@
 	</channel-type>
 	<channel-type id="vRms">
 		<item-type>Number:ElectricPotential</item-type>
-		<label>Input Voltage Channel</label>
-		<description>The current voltage of this channel</description>
+		<label>Voltage Channel</label>
+		<description>The current voltage.</description>
 		<category>Energy</category>
 		<tags>
 			<tag>Measurement</tag>
@@ -52,6 +52,7 @@
 	<channel-type id="hz">
 		<item-type>Number:Frequency</item-type>
 		<label>AC Frequency</label>
+		<description>The current AC frequency.</description>
 		<state pattern="%.2f Hz" readOnly="true"/>
 	</channel-type>
 </thing:thing-descriptions>

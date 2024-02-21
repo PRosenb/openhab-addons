@@ -3,58 +3,27 @@
 This binding integrates [IoTaWatt™ Open WiFi Electric Power Monitor](https://iotawatt.com/) into openHAB.
 
 Limitations of this version:
+
 - No authentication support
 - Support of IoTaWatt's `Input` channels with the values below.
 
 Supported values on the `Input` channels:
+
 - Watts
 - Voltage RMS
 - AC Hertz
-
-_Give some details about what this binding is meant for - a protocol, system, specific device._
-
-_If possible, provide some resources like pictures (only PNG is supported currently), a video, etc. to give an impression of what can be done with this binding._
-_You can place such resources into a `doc` folder next to this README.md._
-
-_Put each sentence in a separate line to improve readability of diffs._
 
 ## Supported Things
 
 IoTaWatt binding supports one Thing called `iotawatt`.
 
-_Please describe the different supported things / devices including their ThingTypeUID within this section._
-_Which different types are supported, which models were tested etc.?_
-_Note that it is planned to generate some part of this based on the XML files within ```src/main/resources/OH-INF/thing``` of your binding._
-
-- `bridge`: Short description of the Bridge, if any
-- `sample`: Short description of the Thing with the ThingTypeUID `sample`
-
 ## Discovery
 
 Auto-discovery is not yet implemented.
 
-## Binding Configuration
-
-_If your binding requires or supports general configuration settings, please create a folder ```cfg``` and place the configuration file ```<bindingId>.cfg``` inside it._
-_In this section, you should link to this file and provide some information about the options._
-_The file could e.g. look like:_
-
-```
-# Configuration for the IoTaWatt Binding
-#
-# Default secret key for the pairing of the IoTaWatt Thing.
-# It has to be between 10-40 (alphanumeric) characters.
-# This may be changed by the user for security reasons.
-secret=openHABSecret
-```
-
-_Note that it is planned to generate some part of this based on the information that is available within ```src/main/resources/OH-INF/binding``` of your binding._
-
-_If your binding does not offer any generic configurations, you can remove this section completely._
-
 ## Thing Configuration
 
-### `iotawatt` Thing Configuration
+### IoTaWatt Thing Configuration
 
 | Name            | Type    | Description                           | Default | Required | Advanced |
 |-----------------|---------|---------------------------------------|---------|----------|----------|
@@ -63,13 +32,11 @@ _If your binding does not offer any generic configurations, you can remove this 
 
 ## Channels
 
-_Here you should provide information about available channel types, what their meaning is and how they can be used._
-
-_Note that it is planned to generate some part of this based on the XML files within ```src/main/resources/OH-INF/thing``` of your binding._
-
-| Channel | Type   | Read/Write | Description                 |
-|---------|--------|------------|-----------------------------|
-| control | Switch | RW         | This is the control channel |
+| Channel | Type                     | Read/Write | Description              |
+|---------|--------------------------|------------|--------------------------|
+| Power   | Number:Power             | RO         | The current power        |
+| Voltage | Number:ElectricPotential | RO         | The current voltage      |
+| HZ      | Number:Frequency         | RO         | The current AC frequency |
 
 ## Full Example
 
