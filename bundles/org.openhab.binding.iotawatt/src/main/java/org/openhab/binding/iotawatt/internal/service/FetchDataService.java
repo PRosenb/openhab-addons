@@ -75,7 +75,7 @@ public class FetchDataService {
         } catch (URISyntaxException e) {
             thingHandler.updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR);
         } catch (ExecutionException e) {
-            logger.error("Error on getting data from IoTaWatt", e);
+            logger.warn("Error on getting data from IoTaWatt {}", ioTaWattClient.getHostname(), e);
             thingHandler.updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.NONE);
         }
     }

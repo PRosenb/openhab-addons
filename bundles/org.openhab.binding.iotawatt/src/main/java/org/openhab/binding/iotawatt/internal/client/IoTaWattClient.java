@@ -59,8 +59,12 @@ public class IoTaWattClient {
         final String content = response.getContentAsString();
         @Nullable
         final StatusResponse statusResponse = gson.fromJson(content, StatusResponse.class);
-        logger.debug("statusResponse: {}", statusResponse);
+        logger.trace("statusResponse: {}", statusResponse);
         // noinspection ConstantConditions
         return Optional.ofNullable(statusResponse);
+    }
+
+    public String getHostname() {
+        return hostname;
     }
 }
