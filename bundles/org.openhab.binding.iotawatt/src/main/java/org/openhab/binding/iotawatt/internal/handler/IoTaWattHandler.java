@@ -125,7 +125,7 @@ public class IoTaWattHandler extends BaseThingHandler implements DeviceHandlerCa
         final ChannelTypeUID channelTypeUID = new ChannelTypeUID(BINDING_ID, ioTaWattChannelType.typeId);
         if (getThing().getChannel(channelUID) == null) {
             ThingBuilder thingBuilder = editThing();
-            final Channel channel = ChannelBuilder.create(channelUID, ioTaWattChannelType.itemType)
+            final Channel channel = ChannelBuilder.create(channelUID, ioTaWattChannelType.acceptedItemType)
                     .withType(channelTypeUID).build();
             thingBuilder.withChannel(channel);
             updateThing(thingBuilder.build());

@@ -16,7 +16,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.openhab.binding.iotawatt.internal.service.FetchDataService.INPUT_CHANNEL_PREFIX;
+import static org.openhab.binding.iotawatt.internal.service.FetchDataService.INPUT_CHANNEL_ID_PREFIX;
 
 import java.net.URISyntaxException;
 import java.util.List;
@@ -140,7 +140,7 @@ class FetchDataServiceTest {
     }
 
     private ChannelUID createChannelUID(String channelNumberStr, String channelName) {
-        return new ChannelUID(thingUID, INPUT_CHANNEL_PREFIX + channelNumberStr + "#" + channelName);
+        return new ChannelUID(thingUID, INPUT_CHANNEL_ID_PREFIX + channelNumberStr + "#" + channelName);
     }
 
     private State createState(Float value, Unit<?> unit) {

@@ -27,7 +27,4 @@ public class IoTaWattBindingConstants {
 
     // List of all Thing Type UIDs
     public static final ThingTypeUID THING_TYPE_IOTAWATT = new ThingTypeUID(BINDING_ID, "iotawatt");
-
-    // List of all Channel ids
-    public static final String CHANNEL_INPUT_1_CURRENT_WATTS = "input_1#currentWatts";
 }

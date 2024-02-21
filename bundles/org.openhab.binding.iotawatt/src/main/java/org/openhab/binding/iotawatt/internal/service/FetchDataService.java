@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
  */
 @NonNullByDefault
 public class FetchDataService {
-    public static final String INPUT_CHANNEL_PREFIX = "input_";
+    public static final String INPUT_CHANNEL_ID_PREFIX = "input_";
 
     private final Logger logger = LoggerFactory.getLogger(FetchDataService.class);
 
@@ -99,6 +99,6 @@ public class FetchDataService {
     private ChannelUID getInputChannelUID(int channelNumber, IoTaWattChannelType ioTaWattChannelType) {
         final String channelNumberStr = channelNumber < 10 ? ("0" + channelNumber) : String.valueOf(channelNumber);
         return new ChannelUID(thingHandler.getThingUID(),
-                INPUT_CHANNEL_PREFIX + channelNumberStr + "#" + ioTaWattChannelType.typeId);
+                INPUT_CHANNEL_ID_PREFIX + channelNumberStr + "#" + ioTaWattChannelType.channelIdSuffix);
     }
 }
