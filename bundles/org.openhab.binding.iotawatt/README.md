@@ -11,7 +11,7 @@ Supported values on the `Input` channels:
 
 - Watts
 - Voltage RMS
-- AC Hertz
+- AC Frequency
 
 ## Supported Things
 
@@ -38,8 +38,20 @@ Auto-discovery is not yet implemented.
 | Voltage | Number:ElectricPotential | RO         | The current voltage      |
 | HZ      | Number:Frequency         | RO         | The current AC frequency |
 
-## Full Example
+## Example configuration
 
-_Provide a full usage example based on textual configuration files._
-_*.things, *.items examples are mandatory as textual configuration is well used by many users._
-_*.sitemap examples are optional._
+### Thing with channels
+```java
+Thing iotawatt:iotawatt:iotawatt1 "IoTaWatt 1" [ hostname="192.168.1.10" ] {
+ Channels:
+  Type watts : input_01#watts "Power Channel"
+  Type vRms  : input_00#vRms  "Voltage Channel"
+  Type hz    : input_00#hz    "Power Channel"
+}
+```
+### Items
+```java
+Number Watts "Current Watts"        { channel="iotawatt:iotawatt:iotawatt1:input_01#watts" }
+Number vRms  "Current Voltage"      { channel="iotawatt:iotawatt:iotawatt1:input_00#vRms"  }
+Number hz    "Current AC Frequency" { channel="iotawatt:iotawatt:iotawatt1:input_00#hz"    }
+```
