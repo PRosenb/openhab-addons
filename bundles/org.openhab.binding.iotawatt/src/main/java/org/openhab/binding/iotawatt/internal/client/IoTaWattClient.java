@@ -41,11 +41,11 @@ public class IoTaWattClient {
 
     private final Logger logger = LoggerFactory.getLogger(IoTaWattClient.class);
 
+    public final String hostname;
     private final HttpClient httpClient;
-    private final String hostname;
     private final Gson gson;
 
-    public IoTaWattClient(HttpClient httpClient, String hostname, Gson gson) {
+    public IoTaWattClient(String hostname, HttpClient httpClient, Gson gson) {
         this.httpClient = httpClient;
         this.hostname = hostname;
         this.gson = gson;
@@ -62,9 +62,5 @@ public class IoTaWattClient {
         logger.trace("statusResponse: {}", statusResponse);
         // noinspection ConstantConditions
         return Optional.ofNullable(statusResponse);
-    }
-
-    public String getHostname() {
-        return hostname;
     }
 }

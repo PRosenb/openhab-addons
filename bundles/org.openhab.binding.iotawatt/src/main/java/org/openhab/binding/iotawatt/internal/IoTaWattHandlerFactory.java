@@ -90,7 +90,7 @@ public class IoTaWattHandlerFactory extends BaseThingHandlerFactory
 
     @Override
     public IoTaWattClient getIoTaWattClient(String hostname) {
-        return new IoTaWattClient(insecureClient, hostname, gson);
+        return new IoTaWattClient(hostname, insecureClient, gson);
     }
 
     @Override

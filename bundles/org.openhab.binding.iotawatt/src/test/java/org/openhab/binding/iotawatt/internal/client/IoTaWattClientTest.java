@@ -57,7 +57,7 @@ class IoTaWattClientTest {
     void fetchStatus_whenValidJson_returnObject()
             throws URISyntaxException, ExecutionException, InterruptedException, TimeoutException, IOException {
         // given
-        client = new IoTaWattClient(httpClient, "hostname", gson);
+        client = new IoTaWattClient("hostname", httpClient, gson);
         Request request = mock(Request.class);
         when(httpClient.newRequest(any(URI.class))).thenReturn(request);
         when(request.method(any(HttpMethod.class))).thenReturn(request);
@@ -86,7 +86,7 @@ class IoTaWattClientTest {
     @Test
     void fetchStatus_whenWrongHost_throwException() {
         // given
-        client = new IoTaWattClient(httpClient, " ", mock(Gson.class));
+        client = new IoTaWattClient(" ", httpClient, mock(Gson.class));
 
         // when
         assertThrows(URISyntaxException.class, () -> client.fetchStatus());
