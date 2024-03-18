@@ -25,9 +25,12 @@ import com.google.gson.annotations.SerializedName;
  * @author Peter Rosenberg - Initial contribution
  */
 @NonNullByDefault
-public record StatusResponse(List<Input> inputs) {
+public record StatusResponse(@Nullable List<Input> inputs, @Nullable List<Output> outputs) {
     public record Input(int channel, @Nullable @SerializedName("Vrms") Float vrms,
             @Nullable @SerializedName("Hz") Float hz, @Nullable Float phase,
             @Nullable @SerializedName("Watts") Float watts) {
+    }
+
+    public record Output(String name, String units, Float value) {
     }
 }
