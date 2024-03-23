@@ -49,6 +49,7 @@ Thing iotawatt:iotawatt:iotawatt1 "IoTaWatt 1" [ hostname="192.168.1.10" ] {
   Type frequency    : input_00#frequency "AC Frequency"
   Type watts        : input_01#watts "Power Consumption"
   Type power-factor : input_01#power-factor "Power factor"
+  Type phase        : input_01#phase "Phase"
 
   Type amps : output_00#Input_1_amps "Amps"
   Type frequency : output_01#Input_1_hz "Frequency"
@@ -56,7 +57,7 @@ Thing iotawatt:iotawatt:iotawatt1 "IoTaWatt 1" [ hostname="192.168.1.10" ] {
   Type apparent-power : output_03#Input_1_va "Apparent Power"
   Type reactive-power : output_04#Input_1_var "Reactive Power"
   Type reactive-power-hour : output_05#Input_1_varh "Reactive Power Hour"
-  Type voltage : output_06#Input_1_voltage "Voltage"
+  Type voltage : output_06#Input_1_volts "Voltage"
   Type watts : output_07#Input_1_watts "Watts"
 }
 ```
@@ -68,6 +69,7 @@ Number input_watts "Watts"               { channel="iotawatt:iotawatt:iotawatt1:
 Number input_voltage "Voltage"           { channel="iotawatt:iotawatt:iotawatt1:input_00#voltage"  }
 Number input_frequency "AC Frequency"    { channel="iotawatt:iotawatt:iotawatt1:input_00#frequency"  }
 Number input_power_factor "Power Factor" { channel="iotawatt:iotawatt:iotawatt1:input_01#power-factor" }
+Number input_phase "Phase"               { channel="iotawatt:iotawatt:iotawatt1:input_01#phase" }
 
 Number output_amps "Amps"                               { channel="iotawatt:iotawatt:iotawatt1:output_00#Input_1_amps" }
 Number output_frequency "Frequency"                     { channel="iotawatt:iotawatt:iotawatt1:output_01#Input_1_hz" }

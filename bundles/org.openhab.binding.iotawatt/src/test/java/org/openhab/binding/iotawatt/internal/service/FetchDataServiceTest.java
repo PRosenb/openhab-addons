@@ -94,8 +94,10 @@ class FetchDataServiceTest {
                 createState(voltageRms, Units.VOLT));
         verify(deviceHandlerCallback).updateState(createInputChannelUID("00", "frequency"),
                 createState(hertz, Units.HERTZ));
+        verify(deviceHandlerCallback).updateState(createInputChannelUID("00", "phase"), createState(phase0, Units.ONE));
         verify(deviceHandlerCallback).updateState(createInputChannelUID("01", "watts"),
                 createState(wattsValue, Units.WATT));
+        verify(deviceHandlerCallback).updateState(createInputChannelUID("01", "phase"), createState(phase1, Units.ONE));
         verify(deviceHandlerCallback).updateState(createInputChannelUID("01", "power-factor"),
                 createState(powerFactor, Units.ONE));
     }
