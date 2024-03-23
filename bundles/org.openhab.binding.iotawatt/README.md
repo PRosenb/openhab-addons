@@ -48,7 +48,7 @@ Thing iotawatt:iotawatt:iotawatt1 "IoTaWatt 1" [ hostname="192.168.1.10" ] {
   Type voltage      : input_00#voltage "Voltage"
   Type frequency    : input_00#frequency "AC Frequency"
   Type watts        : input_01#watts "Power Consumption"
-  Type power-factor : input_01#power-factor "Power factor"
+  Type power-factor : input_01#power-factor "Power Factor"
   Type phase        : input_01#phase "Phase"
 
   Type amps : output_00#Input_1_amps "Amps"
