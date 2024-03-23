@@ -110,9 +110,10 @@ public class FetchDataService {
     }
 
     private void updateOutputs(List<StatusResponse.Output> outputs) {
+        int index = 0;
         for (final StatusResponse.Output output : outputs) {
             final ChannelUID channelUID = new ChannelUID(thingHandler.getThingUID(),
-                    OUTPUT_CHANNEL_ID_PREFIX + output.name());
+                    OUTPUT_CHANNEL_ID_PREFIX + toTwoDigits(index++) + "#" + output.name());
             final Float value = output.value();
             final IoTaWattChannelType ioTaWattChannelType = IoTaWattChannelType.fromOutputUnits(output.units());
             thingHandler.addChannelIfNotExists(channelUID, ioTaWattChannelType);
@@ -132,8 +133,11 @@ public class FetchDataService {
     }
 
     private ChannelUID getInputChannelUID(int channelNumber, IoTaWattChannelType ioTaWattChannelType) {
-        final String channelNumberStr = channelNumber < 10 ? ("0" + channelNumber) : String.valueOf(channelNumber);
         return new ChannelUID(thingHandler.getThingUID(),
-                INPUT_CHANNEL_ID_PREFIX + channelNumberStr + "#" + ioTaWattChannelType.channelIdSuffix);
+                INPUT_CHANNEL_ID_PREFIX + toTwoDigits(channelNumber) + "#" + ioTaWattChannelType.channelIdSuffix);
+    }
+
+    private String toTwoDigits(int value) {
+        return value < 10 ? ("0" + value) : String.valueOf(value);
     }
 }

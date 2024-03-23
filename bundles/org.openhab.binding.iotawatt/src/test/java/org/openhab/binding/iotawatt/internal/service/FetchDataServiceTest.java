@@ -116,17 +116,22 @@ class FetchDataServiceTest {
 
         // then
         verify(deviceHandlerCallback).updateStatus(ThingStatus.ONLINE);
-        verify(deviceHandlerCallback).updateState(createOutputChannelUID("name_amps"),
+        verify(deviceHandlerCallback).updateState(createOutputChannelUID("00", "name_amps"),
                 createState(1.01f, Units.AMPERE));
-        verify(deviceHandlerCallback).updateState(createOutputChannelUID("name_hz"), createState(1.02f, Units.HERTZ));
-        verify(deviceHandlerCallback).updateState(createOutputChannelUID("name_pf"), createState(1.03f, Units.ONE));
-        verify(deviceHandlerCallback).updateState(createOutputChannelUID("name_va"),
+        verify(deviceHandlerCallback).updateState(createOutputChannelUID("01", "name_hz"),
+                createState(1.02f, Units.HERTZ));
+        verify(deviceHandlerCallback).updateState(createOutputChannelUID("02", "name_pf"),
+                createState(1.03f, Units.ONE));
+        verify(deviceHandlerCallback).updateState(createOutputChannelUID("03", "name_va"),
                 createState(1.04f, Units.VOLT_AMPERE));
-        verify(deviceHandlerCallback).updateState(createOutputChannelUID("name_var"), createState(1.05f, Units.VAR));
-        verify(deviceHandlerCallback).updateState(createOutputChannelUID("name_varh"),
+        verify(deviceHandlerCallback).updateState(createOutputChannelUID("04", "name_var"),
+                createState(1.05f, Units.VAR));
+        verify(deviceHandlerCallback).updateState(createOutputChannelUID("05", "name_varh"),
                 createState(1.06f, Units.VAR_HOUR));
-        verify(deviceHandlerCallback).updateState(createOutputChannelUID("name_volts"), createState(1.07f, Units.VOLT));
-        verify(deviceHandlerCallback).updateState(createOutputChannelUID("name_watts"), createState(1.08f, Units.WATT));
+        verify(deviceHandlerCallback).updateState(createOutputChannelUID("06", "name_volts"),
+                createState(1.07f, Units.VOLT));
+        verify(deviceHandlerCallback).updateState(createOutputChannelUID("07", "name_watts"),
+                createState(1.08f, Units.WATT));
     }
 
     @Test
@@ -231,8 +236,8 @@ class FetchDataServiceTest {
         return new ChannelUID(thingUID, INPUT_CHANNEL_ID_PREFIX + channelNumberStr + "#" + channelName);
     }
 
-    private ChannelUID createOutputChannelUID(String channelName) {
-        return new ChannelUID(thingUID, OUTPUT_CHANNEL_ID_PREFIX + channelName);
+    private ChannelUID createOutputChannelUID(String channelNumber, String channelName) {
+        return new ChannelUID(thingUID, OUTPUT_CHANNEL_ID_PREFIX + channelNumber + "#" + channelName);
     }
 
     private State createState(Float value, Unit<?> unit) {

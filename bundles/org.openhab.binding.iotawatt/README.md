@@ -50,14 +50,14 @@ Thing iotawatt:iotawatt:iotawatt1 "IoTaWatt 1" [ hostname="192.168.1.10" ] {
   Type voltage  : input_00#voltage  "Voltage"
   Type frequency    : input_00#frequency    "AC Frequency"
 
-  Type amps : output_Input_1_amps "Amps"
-  Type frequency : output_Input_1_hz "Frequency"
-  Type power-factor : output_Input_1_pf "Power Factor"
-  Type apparent-power : output_Input_1_va "Apparent Power"
-  Type reactive-power : output_Input_1_var "Reactive Power"
-  Type reactive-power-hour : output_Input_1_varh "Reactive Power Hour"
-  Type voltage : output_Input_1_volts "Voltage"
-  Type watts : output_Input_1_watts "Watts"
+  Type amps : output_00#Input_1_amps "Amps"
+  Type frequency : output_01#Input_1_hz "Frequency"
+  Type power-factor : output_02#Input_1_pf "Power Factor"
+  Type apparent-power : output_03#Input_1_va "Apparent Power"
+  Type reactive-power : output_04#Input_1_var "Reactive Power"
+  Type reactive-power-hour : output_05#Input_1_varh "Reactive Power Hour"
+  Type voltage : output_06#Input_1_voltage "Voltage"
+  Type watts : output_07#Input_1_watts "Watts"
 }
 ```
 
@@ -68,12 +68,12 @@ Number input_watts "Current Watts"            { channel="iotawatt:iotawatt:iotaw
 Number input_voltage "Current Voltage"        { channel="iotawatt:iotawatt:iotawatt1:input_00#voltage"  }
 Number input_frequency "Current AC Frequency" { channel="iotawatt:iotawatt:iotawatt1:input_00#frequency"  }
 
-Number output_amps "Amps"                               { channel="iotawatt:iotawatt:iotawatt1:output_Input_1_amps" }
-Number output_frequency "Frequency"                     { channel="iotawatt:iotawatt:iotawatt1:output_Input_1_hz" }
-Number output_power_factor "Power Factor"               { channel="iotawatt:iotawatt:iotawatt1:output_Input_1_pf" }
-Number output_apparent_power "Apparent Power"           { channel="iotawatt:iotawatt:iotawatt1:output_Input_1_va" }
-Number output_reactive_power "Reactive Power"           { channel="iotawatt:iotawatt:iotawatt1:output_Input_1_var" }
-Number output_reactive_power_hour "Reactive Power Hour" { channel="iotawatt:iotawatt:iotawatt1:output_Input_1_varh" }
-Number output_voltage "Voltage"                         { channel="iotawatt:iotawatt:iotawatt1:output_Input_1_volts" }
-Number output_watts "Watts"                             { channel="iotawatt:iotawatt:iotawatt1:output_Input_1_watts" }
+Number output_amps "Amps"                               { channel="iotawatt:iotawatt:iotawatt1:output_00#Input_1_amps" }
+Number output_frequency "Frequency"                     { channel="iotawatt:iotawatt:iotawatt1:output_01#Input_1_hz" }
+Number output_power_factor "Power Factor"               { channel="iotawatt:iotawatt:iotawatt1:output_02#Input_1_pf" }
+Number output_apparent_power "Apparent Power"           { channel="iotawatt:iotawatt:iotawatt1:output_03#Input_1_va" }
+Number output_reactive_power "Reactive Power"           { channel="iotawatt:iotawatt:iotawatt1:output_04#Input_1_var" }
+Number output_reactive_power_hour "Reactive Power Hour" { channel="iotawatt:iotawatt:iotawatt1:output_05#Input_1_varh" }
+Number output_voltage "Voltage"                         { channel="iotawatt:iotawatt:iotawatt1:output_06#Input_1_volts" }
+Number output_watts "Watts"                             { channel="iotawatt:iotawatt:iotawatt1:output_07#Input_1_watts" }
 ```
